@@ -102,9 +102,9 @@ P-3 ─(no puede leer A-1)→(D-15)→ E-2 →(D-14)→ E-1
 |----------|-----------------|-------------|
 | `titulo` | texto | Nombre de la tarea. |
 | `responsable` | texto | Quién la tiene asignada. Referencia a `Responsable`. |
-| `estado` | enumerado | `pendiente`, `en_curso`, `completada` **[DEFINIR]**. No incluye "vencida". |
+| `estado` | enumerado | `pendiente`, `en_curso`, `completada` (DEC-06). No incluye "vencida". |
 | `fecha_limite` | fecha | Fecha de entrega en `AAAA-MM-DD`. |
-| `prioridad` | enumerado | `alta`, `media`, `baja` **[DEFINIR]**. |
+| `prioridad` | enumerado | `alta`, `media`, `baja` (DEC-07). |
 
 **Responsabilidades:** conservar sus datos sin modificar; exponer si está vencida (derivado, no almacenado).
 
@@ -118,7 +118,7 @@ P-3 ─(no puede leer A-1)→(D-15)→ E-2 →(D-14)→ E-1
 
 **Responsabilidades:** agrupar las tareas a su cargo; servir de clave para la sección de carga.
 
-> **[DEFINIR]** si `Responsable` es una entidad propia o si basta con el campo `texto` de `Tarea`. Se modela como entidad porque la sección de carga agrupa por él y puede requerir normalización (mayúsculas/acentos).
+> **Decidido (DEC-19):** `Responsable` **no** es una entidad propia: es un campo `texto` de `Tarea`. La sección de carga agrupa sobre el valor **normalizado** (sin mayúsculas ni acentos, DEC-13). Se describe aquí para dejar constancia de la decisión.
 
 #### Archivo de tareas
 
@@ -126,7 +126,7 @@ P-3 ─(no puede leer A-1)→(D-15)→ E-2 →(D-14)→ E-1
 |----------|-----------------|-------------|
 | `ruta` | texto (ruta) | Ruta local al CSV. Único archivo que el sistema puede leer. |
 | `codificacion` | texto | UTF-8 (asumido). |
-| `separador` | texto | Coma `,` **[DEFINIR]**. |
+| `separador` | texto | Coma `,` (DEC-03). |
 
 **Responsabilidades:** ser el **único** punto de acceso al disco; leer el contenido crudo y entregarlo al `Validador`. **Nunca** escribir ni modificar.
 
@@ -135,9 +135,9 @@ P-3 ─(no puede leer A-1)→(D-15)→ E-2 →(D-14)→ E-1
 | Atributo | Tipo conceptual | Descripción |
 |----------|-----------------|-------------|
 | `columnas_requeridas` | lista | Las 5 columnas del CSV. |
-| `estados_validos` | conjunto | Estados aceptados **[DEFINIR]**. |
-| `prioridades_validas` | conjunto | Prioridades aceptadas **[DEFINIR]**. |
-| `politica_error` | enumerado | `estricto` o `tolerante` **[DEFINIR]**. |
+| `estados_validos` | conjunto | `pendiente`, `en_curso`, `completada` (DEC-06). |
+| `prioridades_validas` | conjunto | `alta`, `media`, `baja` (DEC-07). |
+| `politica_error` | enumerado | `tolerante` por defecto (DEC-09); `estricto` opcional. |
 
 **Responsabilidades:** verificar formato (encabezado, codificación, fecha) y validez fila por fila; separar filas válidas de inválidas; producir advertencias. **No** calcula métricas.
 
@@ -205,10 +205,14 @@ P-3 ─(no puede leer A-1)→(D-15)→ E-2 →(D-14)→ E-1
 
 ## Pendientes del documento
 
-- Confirmar si el agente (E-2) debe poder invocar H-01 varias veces en una sesión (recargar y reemplazar A-2) o si la recarga está restringida.
-- **[DEFINIR]** si "hoy" se resuelve dentro de P-5 (fecha real) o es un parámetro inyectable desde E-2 para pruebas determinísticas.
+Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisiones.md` (DEC-01 a DEC-26):
+
+- "Hoy" se resuelve con la **fecha real del sistema** dentro de P-5; se inyecta internamente para pruebas, pero no es parámetro público (DEC-12).
+- `Responsable` **no** es entidad propia: es un campo `texto` de `Tarea` con agrupación normalizada (DEC-19).
+- La lógica de "vencida" vive como **función de cálculo**, no como atributo de `Tarea` (DEC-20).
+- El `Informe` es un **contenedor descartable** (valor) sin identidad persistente (DEC-21).
+- El `Servidor` mantiene una **colección única**, reemplazada en cada `cargar_tareas` (DEC-22).
+
+Quedan abiertos solo los siguientes:
+
 - Confirmar si debe existir un flujo para cerrar la sesión y limpiar A-2 explícitamente (hoy la limpieza es implícita al cerrar).
-- **[DEFINIR]** si `Responsable` es entidad propia o solo un campo de `Tarea`.
-- **[DEFINIR]** dónde vive la lógica de "vencida": como comportamiento de `Tarea` o como función del cálculo.
-- **[DEFINIR]** si el `Informe` debe tener identidad propia o ser un contenedor descartable tras la respuesta.
-- Confirmar si el `Servidor` debe mantener colecciones históricas (varios CSV en una sesión) o una sola a la vez.

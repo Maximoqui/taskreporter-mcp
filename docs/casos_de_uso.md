@@ -105,7 +105,7 @@
 |----|-----------|-----------------------|
 | CU-03-E1 | El archivo está vacío (0 tareas) | El servidor devuelve una carga exitosa con 0 tareas y una advertencia explícita. Las demás herramientas responderán "sin datos". |
 | CU-03-E2 | El archivo tiene tareas pero ninguna en horizonte de "próximas entregas" | Carga exitosa; se informa que no hay entregas próximas en el horizonte por defecto. |
-| CU-03-E3 | El CSV contiene filas duplicadas (mismo título+responsable) | El servidor informa la cantidad de duplicados y aplica la política `[DEFINIR]` (conservar la primera, la última, o rechazar). |
+| CU-03-E3 | El CSV contiene filas duplicadas (mismo título+responsable) | El servidor informa la cantidad de duplicados y conserva **la primera** aparición de cada duplicado (DEC-10). |
 
 ### Postcondiciones
 - **Exitosa:** existe, en memoria de la sesión, una colección de tareas lista para ser consultada por H-02 a H-06.
@@ -170,7 +170,7 @@
 | ID | Condición | Respuesta del sistema |
 |----|-----------|-----------------------|
 | CU-05-E1 | El responsable indicado no tiene tareas | El servidor devuelve un informe vacío con conteo 0 y el mensaje "El responsable no tiene tareas asignadas". No es un error. |
-| CU-05-E2 | El nombre del responsable es ambiguo (coincide con más de uno por mayúsculas/acentos) | `[DEFINIR]` política: coincidencia exacta sensible a mayúsculas, o normalizada. El servidor informa la política aplicada. |
+| CU-05-E2 | El nombre del responsable es ambiguo (coincide con más de uno por mayúsculas/acentos) | La coincidencia es **normalizada** (sin distinguir mayúsculas ni acentos, con trim de espacios) (DEC-13). "Maria", "MARÍA" y " maria " son el mismo responsable. |
 
 ### Postcondiciones
 - **Exitosa:** U-01 recibe las métricas del subconjunto de ese responsable.
@@ -219,7 +219,7 @@
 
 ### Flujo principal
 1. U-01 pregunta al agente qué se entrega en los próximos N días.
-2. El agente llama a `proximas_entregas` con el horizonte (o usa el valor por defecto `[DEFINIR]`).
+2. El agente llama a `proximas_entregas` con el horizonte (o usa el valor por defecto de 7 días, DEC-15).
 3. El servidor selecciona las tareas cuya `fecha_limite` está entre "hoy" (inclusive) y "hoy + N días" (inclusive).
 4. El servidor devuelve la lista ordenada por `fecha_limite` ascendente, con sus datos y el total.
 5. El agente presenta las próximas entregas a U-01.
@@ -230,7 +230,7 @@
 |----|-----------|-----------------------|
 | CU-07-E1 | No hay entregas dentro del horizonte | El servidor devuelve lista vacía y total 0 con mensaje "No hay entregas en el horizonte indicado". No es un error. |
 | CU-07-E2 | El horizonte recibido no es un número positivo | El servidor rechaza la llamada con el código `parametro_invalido`. |
-| CU-07-E3 | Una tarea dentro del horizonte ya está `completada` | `[DEFINIR]` política: ¿se lista igualmente (la fecha aplica) o se excluye (ya entregada)? |
+| CU-07-E3 | Una tarea dentro del horizonte ya está `completada` | Se **excluye** del listado: una tarea entregada no es una "próxima entrega" (DEC-14). |
 
 ### Postcondiciones
 - **Exitosa:** U-01 recibe las próximas entregas ordenadas por fecha.
@@ -281,7 +281,7 @@
 ### Flujo principal
 1. U-01 pide cargar un CSV; el agente llama a `cargar_tareas`.
 2. El servidor detecta que el archivo **no cumple el formato requerido**.
-3. El servidor **no** carga ninguna colección (o carga solo las filas válidas, según política `[DEFINIR]`).
+3. El servidor **no** carga ninguna colección en modo estricto; en modo tolerante (por defecto, DEC-09) carga solo las filas válidas.
 4. El servidor devuelve un error identificando **qué** falló y, si aplica, en qué fila o columna.
 5. El agente traduce el error a U-01 en lenguaje claro, sin traza técnica.
 
@@ -290,9 +290,9 @@
 | ID | Condición | Respuesta del sistema |
 |----|-----------|-----------------------|
 | CU-09-E1 | Faltan columnas requeridas | Error `columnas_faltantes`, nombrando cada columna ausente. |
-| CU-09-E2 | Una fila tiene un valor de `estado` fuera del conjunto válido | `[DEFINIR]` política de tolerancia: ¿rechazar todo el archivo, o descartar solo la fila inválida y continuar con advertencia? El servidor informa la política aplicada. |
-| CU-09-E3 | Una fila tiene una `fecha_limite` no parseable | Igual que CU-09-E2: política de tolerancia `[DEFINIR]`. |
-| CU-09-E4 | Una fila tiene un valor de `prioridad` fuera del conjunto válido | Política de tolerancia `[DEFINIR]`, ídem. |
+| CU-09-E2 | Una fila tiene un valor de `estado` fuera del conjunto válido | Por defecto **tolerante** (DEC-09): se descarta solo la fila inválida y se advierte. En modo `estricto` se rechaza todo el archivo con `filas_invalidas`. |
+| CU-09-E3 | Una fila tiene una `fecha_limite` no parseable | Igual que CU-09-E2: tolerante por defecto, estricto opcional (DEC-09). |
+| CU-09-E4 | Una fila tiene un valor de `prioridad` fuera del conjunto válido | Política tolerante por defecto, ídem (DEC-09). |
 | CU-09-E5 | El archivo no está en la codificación esperada (no es UTF-8 legible) | Error `codificacion_invalida`. |
 
 ### Postcondiciones
@@ -360,7 +360,7 @@
 | CP-08 | CSV con prioridad fuera de conjunto | Error o descarte según modo | Error | CU-09-E4 |
 | CP-09 | CSV en codificación no UTF-8 | `codificacion_invalida` | Error | CU-09-E5 |
 | CP-10 | CSV con 2 filas duplicadas | Advertencia con cantidad de duplicados | Límite | CU-03-E3 |
-| CP-11 | CSV con columna extra no requerida | `[DEFINIR]` según política | Límite | pendiente |
+| CP-11 | CSV con columna extra no requerida | Se ignora con advertencia; no es error (DEC-02) | Límite | DEC-02 |
 
 ## Archivo y seguridad (H-01 / acceso a disco)
 
@@ -369,7 +369,7 @@
 | CP-12 | Ruta a archivo inexistente | `archivo_no_encontrado` | Error | RF-09 / CU-10-E1 |
 | CP-13 | Ruta a un directorio | `no_es_archivo` | Error | CU-10-E2 |
 | CP-14 | Archivo sin permiso de lectura | `acceso_denegado`, sin traza interna | Seguridad | CU-10-E3 |
-| CP-15 | Ruta con `..` hacia otra carpeta | `[DEFINIR]` — no debe leerse archivo ajeno | Seguridad | RNF-02 |
+| CP-15 | Ruta con `..` hacia otra carpeta | Se usa la ruta literal indicada (DEC-23); no se lee ningún archivo no indicado | Seguridad | RNF-02 |
 | CP-16 | Hash del CSV antes y después de la sesión | Hash idéntico | Seguridad | RNF-10 |
 | CP-17 | Respuesta de error | No contiene ruta del sistema ni traza | Seguridad | RNF-09 |
 
@@ -465,12 +465,8 @@
 
 ## Pendientes del documento
 
-- **[DEFINIR]** Política de tolerancia ante filas inválidas (CU-09-E2/E3/E4): ¿estricto o tolerante?
-- **[DEFINIR]** Política de filas duplicadas (CU-03-E3) y de columnas extra.
-- **[DEFINIR]** Política de coincidencia de responsable (CU-05-E2).
-- **[DEFINIR]** Horizonte por defecto de "próximas entregas" (CU-07) y si se lista una tarea completada (CU-07-E3).
-- **[DEFINIR]** Orden de la lista de vencidas.
-- Confirmar si "hoy" debe ser inyectable (para probar CU-06-E3 de forma determinística).
-- **Pruebas sin política definida:** CP-11 y CP-15.
-- **Pruebas pendientes:** definir prueba formal de rendimiento (RNF-04) y de memoria (RNF-07).
-- **Demo:** definir el CSV de prueba definitivo y el agente que se usará en pantalla; decidir si se muestra un caso de error.
+Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisiones.md` (DEC-01 a DEC-26). Quedan abiertos solo los siguientes:
+
+- Definir el CSV de prueba definitivo de la demo (cantidad exacta de tareas y su distribución).
+- Definir el agente de IA que se usará en pantalla en la demo.
+- Confirmar con U-03 que las decisiones de formato (DEC-01 a DEC-08) cubren su CSV real.

@@ -46,7 +46,7 @@
 | Parámetro | Tipo conceptual | Obligatorio | Valores permitidos |
 |-----------|-----------------|-------------|--------------------|
 | `ruta_archivo` | texto (ruta) | **Sí** | Ruta local a un archivo legible. No se aceptan directorios ni URLs. |
-| `politica_error` | enumerado | No (por defecto: estricto) | `estricto` (rechaza todo ante una fila inválida) o `tolerante` (descarta filas inválidas y advierte). **[DEFINIR]** valor por defecto. |
+| `politica_error` | enumerado | No (por defecto: `tolerante`) | `estricto` (rechaza todo el archivo ante una fila inválida) o `tolerante` (descarta filas inválidas y advierte). Por defecto `tolerante` (DEC-09). |
 
 #### Datos devueltos
 
@@ -74,7 +74,7 @@
 - **Válida:** carga la colección completa; `exitosa` con `total_descartadas = 0`.
 - **Inválida:** en modo estricto, `filas_invalidas` y no carga nada; en tolerante, descarta la fila y advierte.
 - **Vacía (0 filas):** `exitosa` con 0 tareas y advertencia "El archivo no contiene tareas". No es error (CU-03-E1).
-- **Límite:** fecha = hoy se carga normalmente; filas duplicadas se informan (política `[DEFINIR]`); columnas extra `[DEFINIR]`; responsable vacío en fila `[DEFINIR]`.
+- **Límite:** fecha = hoy se carga normalmente; filas duplicadas se informan y se conserva la primera (DEC-10); columnas extra se ignoran con advertencia (DEC-02); responsable vacío se agrupa bajo `(sin responsable)` (DEC-11).
 
 ---
 
@@ -121,7 +121,7 @@
 
 | Parámetro | Tipo conceptual | Obligatorio | Valores permitidos |
 |-----------|-----------------|-------------|--------------------|
-| `responsable` | texto | **Sí** | Nombre tal como aparece en el CSV. **[DEFINIR]** política de coincidencia (exacta vs. normalizada). |
+| `responsable` | texto | **Sí** | Nombre tal como aparece en el CSV. La coincidencia es **normalizada** (sin mayúsculas ni acentos, con trim) (DEC-13). |
 
 #### Datos devueltos
 
@@ -145,7 +145,7 @@
 - **Válida:** filtra y calcula.
 - **Inválida:** `responsable_vacio` si viene vacío.
 - **Vacía (sin datos cargados):** `sin_datos`.
-- **Límite:** responsable sin tareas → informe en 0, no error (CU-05-E1); coincidencia ambigua `[DEFINIR]` (CU-05-E2).
+- **Límite:** responsable sin tareas → informe en 0, no error (CU-05-E1); coincidencia normalizada, "Maria"=="MARÍA" (DEC-13).
 
 ---
 
@@ -177,7 +177,7 @@
 
 - **Válida:** lista las no completadas con `fecha_limite` < hoy.
 - **Vacía (sin datos cargados):** `sin_datos`.
-- **Límite:** sin vencidas → total 0, no error (CU-06-E1); completada no cuenta (CU-06-E2); fecha = hoy no cuenta (CU-06-E3); orden `[DEFINIR]`.
+- **Límite:** sin vencidas → total 0, no error (CU-06-E1); completada no cuenta (CU-06-E2); fecha = hoy no cuenta (CU-06-E3); orden por `fecha_limite` ascendente (DEC-16).
 
 ---
 
@@ -189,7 +189,7 @@
 
 | Parámetro | Tipo conceptual | Obligatorio | Valores permitidos |
 |-----------|-----------------|-------------|--------------------|
-| `horizonte_dias` | número entero | No (por defecto: `[DEFINIR]`) | Entero positivo. Se rechazan valores no positivos. |
+| `horizonte_dias` | número entero | No (por defecto: 7) | Entero positivo. Por defecto 7 días (DEC-15). Se rechazan valores no positivos. |
 
 #### Datos devueltos
 
@@ -212,7 +212,7 @@
 - **Válida:** lista por horizonte, extremos inclusive.
 - **Inválida:** `parametro_invalido` si no es positivo.
 - **Vacía (sin datos cargados):** `sin_datos`.
-- **Límite:** sin entregas en horizonte → total 0 (CU-07-E1); fecha = hoy sí se lista; completada dentro del horizonte `[DEFINIR]` (CU-07-E3).
+- **Límite:** sin entregas en horizonte → total 0 (CU-07-E1); fecha = hoy sí se lista; completada dentro del horizonte se excluye (DEC-14).
 
 ---
 
@@ -292,21 +292,22 @@
 
 - **Todos** los RF (RF-01 a RF-16) tienen caso de uso y al menos una prueba. Sin huérfanos.
 - **Todos** los CU (CU-01 a CU-10) están ligados a un requisito.
-- **Huecos abiertos** (`[DEFINIR]`):
-  - CP-11 y CP-15 sin política definida (columnas extra, rutas con `..`).
-  - RNF-04 y RNF-07 sin prueba formal.
-  - La política de responsable normalizado (CU-05-E2) sin prueba asignada.
+- **Huecos abiertos:** ninguno. Todas las políticas están resueltas en `decisiones.md` (DEC-01 a DEC-26).
 
 ---
 
 ## Pendientes del documento
 
-- **[DEFINIR]** Valor por defecto de `politica_error` en H-01 (estricto vs. tolerante) — D-01.
-- **[DEFINIR]** Horizonte por defecto de `horizonte_dias` en H-05 — D-06.
-- **[DEFINIR]** Política de coincidencia de `responsable` en H-03 — D-04.
-- **[DEFINIR]** Si `informe_por_responsable` debe incluir también la sección de carga por responsable (hoy solo la incluye H-06).
-- **[DEFINIR]** Si se lista una tarea completada en "próximas entregas" — D-05.
-- **[DEFINIR]** Orden de la lista de vencidas — D-07.
-- Confirmar si todas las herramientas deben devolver siempre `fecha_referencia`.
-- Asignar prueba a RNF-04 (rendimiento) y RNF-07 (memoria) una vez fijado el umbral.
+Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisiones.md` (DEC-01 a DEC-26):
+
+- Valor por defecto de `politica_error` en H-01 → `tolerante` (DEC-09).
+- Horizonte por defecto de `horizonte_dias` en H-05 → 7 días (DEC-15).
+- Política de coincidencia de `responsable` en H-03 → normalizada (DEC-13).
+- `informe_por_responsable` **no** incluye carga por responsable (DEC-17).
+- Tarea completada en "próximas entregas" → se excluye (DEC-14).
+- Orden de la lista de vencidas → por `fecha_limite` ascendente (DEC-16).
+
+Quedan abiertos solo los siguientes:
+
+- Asignar prueba formal de rendimiento (RNF-04, umbral DEC-25) y de memoria (RNF-07).
 - Revisar la matriz de trazabilidad (Parte D) cada vez que se agregue una herramienta o requisito.

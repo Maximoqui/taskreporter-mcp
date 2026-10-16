@@ -88,7 +88,7 @@ El problema que resuelve: un equipo pequeño guarda sus tareas en un CSV (una fi
 
 | ID | Requisito | Prioridad | Criterio de aceptación verificable |
 |----|-----------|-----------|-------------------------------------|
-| RNF-04 | El informe debe devolverse en menos de 2 segundos para archivos de hasta 10.000 filas **[DEFINIR]** | **S** | Medición de tiempo sobre un CSV de prueba de 10.000 filas. |
+| RNF-04 | El informe debe devolverse en menos de 2 segundos para archivos de hasta 10.000 filas (DEC-25) | **S** | Medición de tiempo sobre un CSV de prueba de 10.000 filas. |
 | RNF-07 | El servidor debe operar con un consumo de memoria acotado al tamaño del archivo cargado | **C** | Sin crecimiento sostenido entre llamadas consecutivas. |
 
 ### Usabilidad / Operación
@@ -109,7 +109,7 @@ El problema que resuelve: un equipo pequeño guarda sus tareas en un CSV (una fi
 |----|-------------|---------|
 | R-01 | Protocolo | Comunicación **exclusivamente** vía MCP. Sin HTTP, CLI ni otra interfaz. |
 | R-02 | Lenguaje | Python |
-| R-03 | Dependencias | SDK oficial de MCP y biblioteca estándar. Toda dependencia adicional debe justificarse. **[DEFINIR]** lista cerrada. |
+| R-03 | Dependencias | Lista cerrada (DEC-24): **`mcp`** (SDK oficial de Python) y biblioteca estándar. Ninguna otra dependencia en la V1. |
 | R-04 | Ejecución | Local, en la máquina del usuario. Sin llamadas a servicios externos (sin red). |
 | R-05 | Persistencia | Sin base de datos. El estado en memoria vive solo durante la sesión. |
 | R-06 | Seguridad | El servidor solo lee el archivo indicado en `cargar_tareas`. No accede a otras rutas ni a la red. |
@@ -127,8 +127,8 @@ Describe cómo se espera que se comporte el sistema en conjunto, sin entrar en l
 | B-01 | **Solo lectura** | El sistema solo lee el CSV indicado; jamás lo modifica ni escribe otro archivo. |
 | B-02 | **Estado volátil** | La colección de tareas vive en memoria de la sesión y se descarta al cerrar. |
 | B-03 | **"Vencida" es derivada** | No se lee del CSV: se calcula como `estado != completada` **y** `fecha_limite < hoy`. |
-| B-04 | **"Hoy" como referencia** | Las comparaciones de fecha usan la fecha local del sistema al momento de la consulta **[DEFINIR]** si debe ser inyectable. |
-| B-05 | **Validación primero** | H-01 valida formato y filas antes de cargar; si falla, no se carga la colección (o se descartan solo las filas inválidas, según política **[DEFINIR]**). |
+| B-04 | **"Hoy" como referencia** | Las comparaciones de fecha usan la fecha real del sistema (DEC-12). Internamente el cálculo recibe la fecha como parámetro para pruebas, pero no es parámetro público. |
+| B-05 | **Validación primero** | H-01 valida formato y filas antes de cargar. Por defecto es **tolerante**: descarta las filas inválidas y advierte (DEC-09). El parámetro `politica_error` permite `estricto`. |
 | B-06 | **Errores estructurados** | Cada fallo devuelve un código de alto nivel y un mensaje en español, sin trazas técnicas. |
 | B-07 | **Sin datos ≠ error** | Un informe sobre un conjunto vacío (responsable sin tareas, rango vacío, sin vencidas) devuelve un resultado en 0, no un error. |
 | B-08 | **Un solo punto de disco** | Solo la carga (H-01) accede al sistema de archivos; los informes operan sobre lo ya cargado. |
@@ -151,16 +151,16 @@ Describe cómo se espera que se comporte el sistema en conjunto, sin entrar en l
 
 | ID | Supuesto | Valor asumido | Estado |
 |----|----------|---------------|--------|
-| S-01 | Formato del CSV | Filas con las columnas `titulo`, `responsable`, `estado`, `fecha_limite`, `prioridad` | **[DEFINIR]** ¿Se aceptan columnas extra u otro orden? |
-| S-02 | Separador de campos | Coma `,` | **[DEFINIR]** ¿También punto y coma `;`? |
-| S-03 | Codificación | UTF-8 (con o sin BOM) | Asumido |
-| S-04 | Formato de fecha | `AAAA-MM-DD` (ISO 8601) | **[DEFINIR]** ¿Se acepta `AAAA-MM-DD HH:MM`? |
-| S-05 | Fecha de referencia ("hoy") | Fecha local del sistema al momento de la consulta | Asumido |
-| S-06 | Estados válidos | `pendiente`, `en_curso`, `completada` | **[DEFINIR]** ¿Lista exacta de estados? |
-| S-07 | Prioridades válidas | `alta`, `media`, `baja` | **[DEFINIR]** ¿Lista exacta de prioridades? |
-| S-08 | "Vencida" es un estado derivado | Tarea **no completada** cuya `fecha_limite` es anterior a "hoy" | Asumido (ver B-03) |
+| S-01 | Formato del CSV | Columnas requeridas por nombre: `titulo`, `responsable`, `estado`, `fecha_limite`, `prioridad` (DEC-01). El orden no importa; las columnas extra se ignoran con advertencia (DEC-02). | Resuelto |
+| S-02 | Separador de campos | Coma `,` únicamente (DEC-03) | Resuelto |
+| S-03 | Codificación | UTF-8, con o sin BOM (DEC-04) | Resuelto |
+| S-04 | Formato de fecha | Solo `AAAA-MM-DD` (ISO 8601) (DEC-05) | Resuelto |
+| S-05 | Fecha de referencia ("hoy") | Fecha real del sistema (DEC-12) | Resuelto |
+| S-06 | Estados válidos | `pendiente`, `en_curso`, `completada` (DEC-06) | Resuelto |
+| S-07 | Prioridades válidas | `alta`, `media`, `baja` (DEC-07) | Resuelto |
+| S-08 | "Vencida" es un estado derivado | Tarea **no completada** cuya `fecha_limite` es anterior a "hoy" (DEC-20) | Resuelto (ver B-03) |
 | S-09 | Idioma de los mensajes | Español | Asumido |
-| S-10 | Tamaño máximo del archivo | 5 MB / 10.000 filas | **[DEFINIR]** ¿Cuál es el límite aceptable? |
+| S-10 | Tamaño máximo del archivo | 5 MB / 10.000 filas (DEC-08) | Resuelto |
 
 ---
 
@@ -187,7 +187,7 @@ La V1 se considera exitosa si se cumple **todos** estos criterios, verificables:
 | ID | Riesgo | Impacto | Probabilidad | Mitigación |
 |----|--------|---------|--------------|------------|
 | RIES-01 | La regla de "vencida" se malinterpreta y el informe muestra vencidas incorrectas | Alto | Media | Regla escrita y testeada (RF-13, RF-14); pruebas CP-24 y CP-25 con fecha inyectada. |
-| RIES-02 | El CSV del usuario real no coincide con el formato asumido (columnas, separador, fecha) | Alto | Alta | Validación estricta en H-01 con mensajes que nombren el problema exacto; política de tolerancia `[DEFINIR]`. |
+| RIES-02 | El CSV del usuario real no coincide con el formato asumido (columnas, separador, fecha) | Alto | Alta | Validación estricta en H-01 con mensajes que nombren el problema exacto; política tolerante por defecto (DEC-09). |
 | RIES-03 | Responsables escritos distinto (mayúsculas/acentos) parten la carga por responsable en dos grupos | Medio | Alta | Definir y documentar la política de coincidencia (CU-05-E2). |
 | RIES-04 | Archivos grandes exceden el rendimiento esperado | Medio | Baja | Fijar y medir el límite (RNF-04). |
 | RIES-05 | El agente invoca mal los parámetros (ruta, fechas) y el usuario ve errores crípticos | Medio | Media | Mensajes de error en español, sin trazas (RNF-06, RNF-09); pruebas CP-17. |
@@ -197,29 +197,27 @@ La V1 se considera exitosa si se cumple **todos** estos criterios, verificables:
 
 ---
 
-## 1.11 Decisiones pendientes
+## 1.11 Decisiones de diseño
 
-| ID | Decisión | Opciones | Impacto |
-|----|----------|----------|---------|
-| D-01 | Política de error de `cargar_tareas` | `estricto` (rechaza todo) vs. `tolerante` (descarta fila y advierte) | Contrato H-01, UX, RIES-02 |
-| D-02 | Filas duplicadas | Conservar primera / conservar última / rechazar | Conteos del informe |
-| D-03 | Columnas extra | Ignorar con advertencia / rechazar archivo | Compatibilidad con CSVs reales |
-| D-04 | Coincidencia de responsable | Exacta sensible a mayúsculas / normalizada | RF-04, RIES-03 |
-| D-05 | "Próximas entregas" con tarea completada | Listarla / excluirla | RF-06 |
-| D-06 | Horizonte por defecto de "próximas entregas" | 7 días / 14 días / otro | RF-06, demo |
-| D-07 | Orden de la lista de vencidas | Por fecha / por prioridad / sin orden | UX del informe |
-| D-08 | Modelo de sesión | Colección única reemplazada / varias colecciones | Modelo de clases, RIES-07 |
+Todas las decisiones que cerraban puntos abiertos de la V1 están resueltas y registradas en **`decisiones.md`** (DEC-01 a DEC-26). Resumen de las más relevantes:
+
+| Tema | Decisión | ID |
+|------|----------|----|
+| Política de error de `cargar_tareas` | Tolerante por defecto; `estricto` opcional | DEC-09 |
+| Filas duplicadas | Conservar la primera y advertir | DEC-10 |
+| Columnas extra | Ignorar con advertencia | DEC-02 |
+| Coincidencia de responsable | Normalizada (sin mayúsculas ni acentos) | DEC-13 |
+| "Próximas entregas" con tarea completada | Excluirla | DEC-14 |
+| Horizonte por defecto | 7 días | DEC-15 |
+| Orden de la lista de vencidas | Por `fecha_limite` ascendente | DEC-16 |
+| Modelo de sesión | Colección única, reemplazada en cada carga | DEC-22 |
 
 ---
 
 ## 1.12 Pendientes del documento de alcance
 
-- **[DEFINIR] S-01 / S-02 / S-04:** confirmar el formato exacto del CSV (columnas, orden, separador, formato de fecha).
-- **[DEFINIR] S-06 / S-07:** confirmar las listas cerradas de estados y prioridades.
-- **[DEFINIR] S-10 / R-03:** definir el límite de tamaño de archivo y la lista de dependencias permitidas.
-- **[DEFINIR] B-04:** decidir si "hoy" debe ser la fecha real del sistema o un parámetro inyectable (afecta CE-04 y las pruebas con fechas límite iguales a hoy).
-- **[DEFINIR] B-05 / D-01:** definir la política de tolerancia ante filas inválidas (estricto vs. tolerante).
-- Resolver **D-01 a D-08** antes de implementar H-01 (afectan contrato y comportamientos).
-- Confirmar si RNF-02 debe garantizarse también ante rutas relativas con `..` (directorio superior).
+Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisiones.md` (DEC-01 a DEC-26). Quedan abiertos solo los siguientes, que dependen de decisiones de implementación o de negocio aún no tomadas:
+
 - Confirmar si debe existir un requisito de auditoría (qué archivo se cargó, cuándo). No está contemplado en la V1.
-- Confirmar si el servidor debe mantener el CSV cargado entre llamadas (modelo sesionado) o recargarlo en cada consulta (modelo sin estado). Ver `flujo_de_datos.md`.
+- Confirmar si RNF-02 debe garantizarse también mediante validación de rutas (además de usar la ruta literal indicada por el usuario, DEC-23).
+- Validar con datos reales del administrador del proyecto (U-03) que las decisiones DEC-01 a DEC-08 cubren su CSV efectivo.
