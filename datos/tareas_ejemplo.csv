@@ -1,0 +1,11 @@
+titulo,responsable,estado,fecha_limite,prioridad
+Diseño del esquema de CSV,María,completada,2026-10-05,alta
+Redacción de alcance,María,completada,2026-10-08,alta
+Revisar contrato de herramientas,Juan,en_curso,2026-10-15,media
+Corregir validación de fechas,Juan,pendiente,2026-10-16,alta
+Preparar datos de demo,Sofía,pendiente,2026-10-20,media
+Escribir pruebas de carga,Sofía,en_curso,2026-10-22,media
+Configurar el cliente MCP,Ana,pendiente,2026-10-24,baja
+Revisar métricas del informe,Ana,pendiente,2026-10-30,baja
+Publicar la versión 0.1.0,,pendiente,2026-11-05,alta
+Planificar la versión 0.2.0,maría,pendiente,2026-11-10,media
