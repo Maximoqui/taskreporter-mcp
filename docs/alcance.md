@@ -218,6 +218,6 @@ Todas las decisiones que cerraban puntos abiertos de la V1 están resueltas y re
 
 Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisiones.md` (DEC-01 a DEC-26). Quedan abiertos solo los siguientes, que dependen de decisiones de implementación o de negocio aún no tomadas:
 
-- Confirmar si debe existir un requisito de auditoría (qué archivo se cargó, cuándo). No está contemplado en la V1.
-- Confirmar si RNF-02 debe garantizarse también mediante validación de rutas (además de usar la ruta literal indicada por el usuario, DEC-23).
-- Validar con datos reales del administrador del proyecto (U-03) que las decisiones DEC-01 a DEC-08 cubren su CSV efectivo.
+- Confirmar si debe existir un requisito de auditoría (qué archivo se cargó, cuándo). No está contemplado en la V1. **Estado (2026-10-17):** a la espera de decisión de U-03; la opción propuesta es dejarlo fuera de la V1 y evaluarlo para V2.
+- Confirmar si RNF-02 debe garantizarse también mediante validación de rutas (además de usar la ruta literal indicada por el usuario, DEC-23). **Estado (2026-10-17):** a la espera de decisión de U-03; la opción propuesta es no agregar validación (servidor local de solo lectura).
+- ~~Validar con datos reales del administrador del proyecto (U-03) que las decisiones DEC-01 a DEC-08 cubren su CSV efectivo.~~ **Resuelto (2026-10-17):** U-03 confirmó que las 5 columnas y los formatos de DEC-01 a DEC-08 cubren su CSV real.

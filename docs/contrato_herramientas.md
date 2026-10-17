@@ -309,5 +309,5 @@ Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisio
 
 Quedan abiertos solo los siguientes:
 
-- Asignar prueba formal de rendimiento (RNF-04, umbral DEC-25) y de memoria (RNF-07).
+- ~~Asignar prueba formal de rendimiento (RNF-04, umbral DEC-25) y de memoria (RNF-07).~~ **Resuelto (2026-10-17):** rendimiento → `tests/test_rendimiento.py` (10.000 filas en menos de 2 s; medido: 0,30 s); memoria → `tests/test_memoria.py` (llamadas consecutivas y recargas sin crecimiento sostenido).
 - Revisar la matriz de trazabilidad (Parte D) cada vez que se agregue una herramienta o requisito.

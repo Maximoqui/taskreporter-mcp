@@ -215,4 +215,4 @@ Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisio
 
 Quedan abiertos solo los siguientes:
 
-- Confirmar si debe existir un flujo para cerrar la sesión y limpiar A-2 explícitamente (hoy la limpieza es implícita al cerrar).
+- ~~Confirmar si debe existir un flujo para cerrar la sesión y limpiar A-2 explícitamente.~~ **Resuelto (2026-10-17):** la limpieza permanece **implícita al cerrar el proceso**; no se agrega una herramienta de cierre. Cada proceso nuevo arranca sin colección (RNF-11), comportamiento verificado por la prueba CP-39 (`tests/test_sesiones.py`).

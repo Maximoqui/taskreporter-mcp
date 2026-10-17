@@ -68,7 +68,8 @@ src/taskreporter/
   carga.py      # H-01: lectura y validación del CSV (único acceso a disco)
   informes.py   # H-02 a H-06: cálculo de métricas (puro, sin disco)
   servidor.py   # capa MCP: expone las 6 herramientas
-tests/          # 49 pruebas (unittest, sin dependencias extra)
+tests/          # 58 pruebas (unittest, sin dependencias extra)
+demo/           # demo de 3 minutos ejecutable con cliente MCP real
 docs/           # alcance, casos de uso, flujo de datos, contrato, decisiones
 datos/          # CSV de ejemplo
 ```
@@ -77,6 +78,15 @@ datos/          # CSV de ejemplo
 
 ```bash
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests
+```
+
+## Demo de 3 minutos
+
+La demo del guion (`docs/casos_de_uso.md`) es un script ejecutable que usa el cliente oficial de MCP contra el servidor en proceso real:
+
+```bash
+.venv/bin/python demo/demo.py                # con pausas de narración (~3 min)
+.venv/bin/python demo/demo.py --sin-pausas   # verificación automática
 ```
 
 ## Documentación

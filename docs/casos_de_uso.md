@@ -421,7 +421,9 @@
 | Audiencia | evaluadores técnicos / reclutadores |
 | Escenario | un equipo gestiona tareas en un CSV; se quiere responder preguntas sin abrir la planilla |
 | Actores visibles | el usuario (narrador) y el agente de IA en pantalla |
-| Dato de prueba | un CSV de ~10 tareas con varios estados, responsables y fechas |
+| Agente en pantalla | **OpenCode** conectado al servidor TaskReporter por MCP (stdio) |
+| Dato de prueba | **`datos/tareas_ejemplo.csv`**: 10 tareas con los 3 estados, 5 responsables (incluido uno vacío), fechas pasadas (vencidas), próximas y futuras |
+| Verificación ejecutable | `demo/demo.py` recorre este guion con el cliente oficial de MCP contra un servidor en proceso real; `--sin-pausas` permite verificarla automáticamente |
 
 ## Guion minuto a minuto
 
@@ -465,8 +467,8 @@
 
 ## Pendientes del documento
 
-Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisiones.md` (DEC-01 a DEC-26). Quedan abiertos solo los siguientes:
+Los puntos que antes figuraban como `[DEFINIR]` están **resueltos** en `decisiones.md` (DEC-01 a DEC-26). Los pendientes de este documento también quedaron **resueltos**:
 
-- Definir el CSV de prueba definitivo de la demo (cantidad exacta de tareas y su distribución).
-- Definir el agente de IA que se usará en pantalla en la demo.
-- Confirmar con U-03 que las decisiones de formato (DEC-01 a DEC-08) cubren su CSV real.
+- **CSV de prueba de la demo:** definido como `datos/tareas_ejemplo.csv` (10 tareas con estados, responsables y fechas distribuidas para cubrir vencidas, próximas entregas y agrupación de responsables).
+- **Agente de IA en pantalla:** OpenCode, conectado al servidor por MCP (stdio).
+- **Confirmación de U-03 sobre el formato:** confirmado el 2026-10-17 que las decisiones DEC-01 a DEC-08 cubren el CSV real del equipo.
