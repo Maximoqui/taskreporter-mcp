@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskreporter-mcp"
+version = "0.1.0"
+description = "Servidor MCP que lee un CSV de tareas y genera informes con métricas para agentes de IA"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Maximo Hugo Quiñones" }]
+
+# DEC-24: lista cerrada de dependencias. SDK oficial de MCP + biblioteca estándar.
+# En la V1 no se agregan otras dependencias de ejecución.
+dependencies = ["mcp>=2.0"]
+
+[project.scripts]
+taskreporter-mcp = "taskreporter.servidor:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
